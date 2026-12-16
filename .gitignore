@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Runtime logs & PID
+logs/
+
+# Auto-generated SQLite database
+backend/address.db
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/

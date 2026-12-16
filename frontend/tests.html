@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>第 8 項自動化測試執行頁｜地址選擇器</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="page-header">
+        <div>
+          <h1>第 8 項前端自動化測試（依確認規格調整）</h1>
+          <p class="page-subtitle">
+            針對 3 隻 API 按需查詢（含更新後 API 2 陣列格式）與第 6 節錯誤清空／提示文案執行全部 21 項前端驗收案例與 1 項真實後端整合測試
+          </p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-primary" id="btn-run-tests">重新執行全部測試</button>
+          <a class="btn" href="/">返回示範頁</a>
+        </div>
+      </header>
+
+      <section class="card">
+        <h2>執行摘要</h2>
+        <div class="stats-row" id="test-summary">
+          <span class="stat-pill">準備中…</span>
+        </div>
+        <table class="ref-table">
+          <thead>
+            <tr>
+              <th style="width: 60px">#</th>
+              <th style="width: 260px">測試項目</th>
+              <th style="width: 90px">結果</th>
+              <th>驗證證據 / 錯誤訊息</th>
+            </tr>
+          </thead>
+          <tbody id="test-results-body"></tbody>
+        </table>
+      </section>
+
+      <!-- 測試掛載用隱藏容器 -->
+      <div id="test-sandbox" style="position: absolute; left: -9999px; top: 0" aria-hidden="true"></div>
+    </div>
+
+    <script type="module" src="/js/test-runner.js"></script>
+  </body>
+</html>

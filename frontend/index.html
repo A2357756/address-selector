@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>地址選擇器組件示範頁</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="page-header">
+        <div>
+          <h1>地址選擇器組件示範頁</h1>
+          <p class="page-subtitle">
+            三隻 API 按需查詢（/api/cities、/api/districts、/api/addresses）｜SQLite 臺灣真實三碼郵遞區號｜原生 JavaScript 組件
+          </p>
+        </div>
+        <div class="header-actions">
+          <a class="btn btn-primary" href="/tests.html">開啟第 8 項自動化測試頁</a>
+          <button type="button" class="btn" id="btn-reload-page">重新整理頁面（重置共用快取）</button>
+        </div>
+      </header>
+
+      <div class="toolbar">
+        <div class="tab-group" role="tablist" aria-label="應用內頁面切換">
+          <button type="button" class="tab-btn is-active" data-tab="register" role="tab" aria-selected="true">
+            註冊資料頁
+          </button>
+          <button type="button" class="tab-btn" data-tab="profile" role="tab" aria-selected="false">
+            修改會員資料頁
+          </button>
+          <button type="button" class="tab-btn" data-tab="multi" role="tab" aria-selected="false">
+            雙表單與特殊狀態頁
+          </button>
+        </div>
+
+        <label class="toggle-label">
+          <input type="checkbox" id="toggle-simulate-error" />
+          模擬後端連線失敗（測試「連線錯誤，請重新載入」與重試）
+        </label>
+      </div>
+
+      <!-- View 1: 註冊資料 -->
+      <section class="view-panel" id="view-register">
+        <div class="card">
+          <h2>會員註冊：填寫住址（空白初始值、必填）</h2>
+          <p class="card-desc">
+            可輸入郵遞區號（例如 244、220、241、105、110、106），或先選縣市再選行政區。輸入 ABC 或 999 會顯示第 6 節錯誤提示並清空三欄。
+          </p>
+          <div id="register-selector"></div>
+          <div class="form-actions">
+            <button type="button" class="btn" id="btn-register-reset">父頁面重設（三欄清空、不發送 change）</button>
+            <button type="button" class="btn btn-primary" id="btn-register-validate">驗證表單必填</button>
+          </div>
+          <div class="state-preview" id="register-state"></div>
+        </div>
+      </section>
+
+      <!-- View 2: 修改會員資料 -->
+      <section class="view-panel" id="view-profile" hidden>
+        <div class="card">
+          <h2>修改會員資料：帶入原會員有效地址（244 / 新北市 / 林口區）</h2>
+          <p class="card-desc">
+            與註冊頁共用同一份 AddressStore；切換分頁不重複抓取已載入的縣市／行政區資料。
+          </p>
+          <div id="profile-selector"></div>
+          <div class="form-actions">
+            <button type="button" class="btn" id="btn-profile-restore">還原原會員資料（244 / 新北市 / 林口區）</button>
+            <button type="button" class="btn" id="btn-profile-reset">父頁面重設為空白</button>
+          </div>
+          <div class="state-preview" id="profile-state"></div>
+        </div>
+
+        <div class="card">
+          <h2>異常初始值驗證示範（244 / 臺北市 / 松山區）</h2>
+          <p class="card-desc">
+            傳入與資料庫不一致的初始地址，組件驗證失敗後會自動清空三欄並提示「初始地址無效」。
+          </p>
+          <div id="invalid-initial-selector"></div>
+          <div class="form-actions">
+            <button type="button" class="btn" id="btn-reapply-invalid">重新帶入無效初始值</button>
+          </div>
+          <div class="state-preview" id="invalid-initial-state"></div>
+        </div>
+      </section>
+
+      <!-- View 3: 雙表單與停用/唯讀 -->
+      <section class="view-panel" id="view-multi" hidden>
+        <div class="grid-2">
+          <div class="card">
+            <h2>表單 A（聯絡地址）</h2>
+            <p class="card-desc">同頁兩個地址選擇器，資料來源共用但表單值與輸入錯誤各自獨立。</p>
+            <div id="form-a-selector"></div>
+            <div class="state-preview" id="form-a-state"></div>
+          </div>
+
+          <div class="card">
+            <h2>表單 B（帳單地址）</h2>
+            <p class="card-desc">操作表單 B 不會影響表單 A 的選取值與提示訊息。</p>
+            <div id="form-b-selector"></div>
+            <div class="state-preview" id="form-b-state"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>停用狀態（disabled = true）</h2>
+            <p class="card-desc">禁止使用者修改三欄，不發送 change 事件。</p>
+            <div id="disabled-selector"></div>
+          </div>
+
+          <div class="card">
+            <h2>唯讀狀態（readonly = true）</h2>
+            <p class="card-desc">僅供檢視原地址（105 / 臺北市 / 松山區），不可編輯。</p>
+            <div id="readonly-selector"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 資料庫六筆臺灣真實郵遞區號參考與即時 API 監控 -->
+      <div class="grid-2">
+        <section class="card">
+          <h2>資料庫地址對照（臺灣真實三碼郵遞區號）</h2>
+          <p class="card-desc">後端 SQLite 資料庫目前內建以下六筆經中華郵政查證之真實資料：</p>
+          <table class="ref-table">
+            <thead>
+              <tr>
+                <th>郵遞區號</th>
+                <th>縣市</th>
+                <th>行政區</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>244</td><td>新北市</td><td>林口區</td></tr>
+              <tr><td>220</td><td>新北市</td><td>板橋區</td></tr>
+              <tr><td>241</td><td>新北市</td><td>三重區</td></tr>
+              <tr><td>105</td><td>臺北市</td><td>松山區</td></tr>
+              <tr><td>110</td><td>臺北市</td><td>信義區</td></tr>
+              <tr><td>106</td><td>臺北市</td><td>大安區</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="card">
+          <h2>共用 AddressStore API 請求監控</h2>
+          <p class="card-desc">觀察三隻 API 的實際按需呼叫次數與快取共用狀況。</p>
+          <div class="stats-row" id="api-stats"></div>
+          <div class="log-list" id="api-log">
+            <div class="log-item">等待 API 請求…</div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script type="module" src="/js/demo.js"></script>
+  </body>
+</html>
